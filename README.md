@@ -11,12 +11,12 @@ Hands-on project: I launched an EC2 instance, deliberately exposed SSH to the wh
 - Installed Docker and ran an nginx container on port 80
 - Security group: SSH (22) from my IP only, HTTP (80) from anywhere
 
-Screenshot: `screenshots/04-nginx-running.png`
+![nginx running](screenshots/04-nginx-running.png)
 
 ## 2. Insecure configuration
 I changed the SSH rule from **My IP** to `0.0.0.0/0` (open to the whole internet).
 
-Screenshot: `screenshots/01-ssh-open-to-world.png`
+![ssh open to world](screenshots/01-ssh-open-to-world.png)
 
 ## 3. What I observed
 Checking the SSH logs (Amazon Linux 2023 uses the systemd journal, not `/var/log/secure`):
@@ -31,7 +31,7 @@ Result: an unknown IP connected to port 22 and dropped the connection without lo
 sshd-session[...]: Connection closed by 45.14.109.141 port 51354
 ```
 
-Screenshot: `screenshots/02-scanner-log.png`
+![scanner log](screenshots/02-scanner-log.png)
 
 I also checked my own logins:
 
@@ -44,7 +44,7 @@ All successful logins came from my own IPs and used my key. My home IP changed d
 ## 4. Fix
 Changed the SSH source back to **My IP** (a single `/32` address).
 
-Screenshot: `screenshots/03-ssh-restricted.png`
+![ssh restricted](screenshots/03-ssh-restricted.png)
 
 ## 5. Before vs after
 
@@ -61,7 +61,10 @@ Screenshot: `screenshots/03-ssh-restricted.png`
 - Home IPs change, so IP-restricted rules need refreshing. For long-term use, AWS Systems Manager Session Manager avoids exposing port 22 at all
 - Not every distro logs to `/var/log/secure`. Amazon Linux 2023 uses `journalctl`
 
-## 7. Next steps
-- Attach an IAM role so the instance can reach S3 without stored credentials
-- Add the custom VPC and subnet practice
+## 7. Related labs
+- [aws-custom-vpc](https://github.com/lousyscript/aws-custom-vpc): public and private subnets, routing, and a jump host
+- [aws-ec2-iam-role](https://github.com/lousyscript/aws-ec2-iam-role): giving an instance S3 access through a role instead of stored keys
+- [aws-cloudtrail-investigation](https://github.com/lousyscript/aws-cloudtrail-investigation): reconstructing this exposure from the CloudTrail logs
+
+## 8. Next steps
 - Build a mini-CSPM in Python (boto3) that flags checks like SSH open to `0.0.0.0/0`
